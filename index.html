@@ -74,20 +74,6 @@
   }
   .fila .mesa { font-weight: 600; color: var(--color-acento); white-space: nowrap; }
 
-  @media (max-width: 600px) {
-    body { align-items: flex-end; padding-bottom: 24px; }
-    body::after {
-      content: "";
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: 62vh;
-      z-index: -1;
-      background: url("fondo.jpg") center top / contain no-repeat;
-      filter: blur(1.5px);
-      -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
-    }
-  }
 </style>
 </head>
 <body>
