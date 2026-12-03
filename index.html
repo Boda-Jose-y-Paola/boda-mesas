@@ -62,17 +62,47 @@
   input:focus { outline: 2px solid var(--color-acento); border-color: transparent; }
   #resultados { margin-top: 1.25rem; text-align: left; }
   .ayuda { font-size: 14px; color: #666; text-align: center; margin: 0; }
+  .resultado { margin-bottom: 14px; }
   .fila {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 12px 14px;
-    margin-bottom: 8px;
-    background: var(--color-resalte);
-    border-radius: 8px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #eadfd0;
+    border-radius: 12px;
   }
-  .fila .mesa { font-weight: 600; color: var(--color-acento); white-space: nowrap; }
+  .fila .nombre { font-weight: 600; font-size: 16px; line-height: 1.25; }
+  .fila .mesa {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    padding: 8px 10px;
+    background: var(--color-acento);
+    color: #fff;
+    border-radius: 10px;
+  }
+  .mesa-et { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .mesa-num { font-size: 28px; font-weight: 600; line-height: 1.1; }
+  .ver-mas {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 4px;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 14px;
+    color: #7a6f63;
+    text-align: left;
+    cursor: pointer;
+  }
+  .otros { margin: 4px 0 0; padding-left: 24px; font-size: 14px; color: #6b6258; }
+  .otros li { padding: 3px 0; }
 
 </style>
 </head>
@@ -251,16 +281,57 @@
     }
 
     resultados.innerHTML = "";
-    coincidencias.forEach(c => {
+    coincidencias.forEach((c, k) => {
+      const otros = lista.filter(x => x.mesa === c.mesa && x !== c);
+
+      const bloque = document.createElement("div");
+      bloque.className = "resultado";
+
       const fila = document.createElement("div");
       fila.className = "fila";
       const n = document.createElement("span");
+      n.className = "nombre";
       n.textContent = c.nombre;
-      const m = document.createElement("span");
+      const m = document.createElement("div");
       m.className = "mesa";
-      m.textContent = "Mesa " + c.mesa;
+      const et = document.createElement("span");
+      et.className = "mesa-et";
+      et.textContent = "Mesa";
+      const num = document.createElement("span");
+      num.className = "mesa-num";
+      num.textContent = c.mesa;
+      m.append(et, num);
       fila.append(n, m);
-      resultados.appendChild(fila);
+      bloque.appendChild(fila);
+
+      if (otros.length) {
+        const id = "otros-" + k;
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "ver-mas";
+        boton.setAttribute("aria-expanded", "false");
+        boton.setAttribute("aria-controls", id);
+        boton.textContent = "\u25B8 Ver qui\u00e9n m\u00e1s est\u00e1 en tu mesa";
+
+        const ul = document.createElement("ul");
+        ul.id = id;
+        ul.className = "otros";
+        ul.hidden = true;
+        otros.forEach(o => {
+          const li = document.createElement("li");
+          li.textContent = o.nombre;
+          ul.appendChild(li);
+        });
+
+        boton.addEventListener("click", () => {
+          const abrir = ul.hidden;
+          ul.hidden = !abrir;
+          boton.setAttribute("aria-expanded", String(abrir));
+          boton.textContent = (abrir ? "\u25BE" : "\u25B8") + " Ver qui\u00e9n m\u00e1s est\u00e1 en tu mesa";
+        });
+        bloque.append(boton, ul);
+      }
+      resultados.appendChild(bloque);
     });
   }
 
